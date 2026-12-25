@@ -1,0 +1,19 @@
+# Schedule for the toolkit. The scripts need root, so install it in root's crontab:
+#   sudo crontab -e      then paste the lines below
+# Cron starts with a minimal environment, so paths here are absolute.
+#
+# minute  hour  day-of-month  month  day-of-week  command
+
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Every 5 minutes: restart SSH if it has stopped (the service is "sshd" on RHEL)
+*/5 * * * * /opt/linux-admin-toolkit/service_check.sh ssh >> /var/log/admin-toolkit.log 2>&1
+
+# Every hour: resource report
+0 * * * * /opt/linux-admin-toolkit/monitor.sh >> /var/log/admin-toolkit.log 2>&1
+
+# Every day at 02:00: back up /etc
+0 2 * * * /opt/linux-admin-toolkit/backup.sh /etc /var/backups/admin-toolkit >> /var/log/admin-toolkit.log 2>&1
+
+# Every Sunday at 03:00: delete application logs older than 7 days (set your own directory)
+0 3 * * 0 /opt/linux-admin-toolkit/cleanup.sh /var/log/myapp 7 >> /var/log/admin-toolkit.log 2>&1

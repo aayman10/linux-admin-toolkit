@@ -1,22 +1,24 @@
 #!/usr/bin/env bash
+# Print CPU load, memory and disk usage, and warn when the root disk is over 80%.
+
 echo "==== SYSTEM REPORT ===="
 
-echo 
+echo
 echo "CPU Load:"
 uptime
 
-echo 
-echo "Memory Usage :"
+echo
+echo "Memory Usage:"
 free -h
 
-echo 
+echo
 echo "Disk Usage:"
 df -h
 
-USAGE=$(df / |awk 'NR==2 {print $5}' | sed 's/%//')
+USAGE=$(df -P / | awk 'NR==2 {print $5}' | sed 's/%//')
 
-if [ $USAGE -gt 80 ]; then
-       	echo "Warning: Disk usage exceeded 80%"
+if [ "$USAGE" -gt 80 ]; then
+    echo "Warning: Disk usage exceeded 80%"
 else
-       	echo "Disk usage normal"
+    echo "Disk usage normal"
 fi
